@@ -1,0 +1,70 @@
+@startuml diagrama-clases
+' =====================================================================
+' Diagrama de CLASES · Patrón Decorator · CU-07 Personalizar bebidas en la barra
+' Cafetería The Bear
+' Exportación (solo SVG): docs/uml/diagrama-clases.svg
+' =====================================================================
+title Decorator · Personalizar bebidas (roles del patrón)
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F6EFE6
+  BorderColor #6B4226
+}
+
+interface Bebida <<Componente (interfaz común)>> {
+  + obtenerDescripcion() : String
+  + calcularCosto() : BigDecimal
+}
+
+class CafeAmericano <<Componente concreto>> {
+  + PRECIO = $45.00
+}
+class Espresso <<Componente concreto>> {
+  + PRECIO = $38.00
+}
+
+abstract class DecoradorBebida <<Decorador base>> {
+  - envuelta : Bebida {final}
+  # DecoradorBebida(envuelta : Bebida)
+  + obtenerEnvuelta() : Bebida
+  + obtenerDescripcion() : String  ' delega
+  + calcularCosto() : BigDecimal   ' delega
+}
+
+class ConLecheDeAvena <<Decorador concreto>> {
+  + CARGO = $12.00
+}
+class ConShotExtra <<Decorador concreto>> {
+  + CARGO = $15.00
+}
+class ConJarabeVainilla <<Decorador concreto>> {
+  + CARGO = $10.00
+}
+class DescuentoHoraFeliz <<Decorador concreto>> {
+  + FACTOR = 0.80
+}
+
+class CasoUsoPersonalizarBebida <<Cliente>>
+class InspectorCapas <<Depuración>> {
+  + {static} describirCapas(bebida) : String
+}
+
+Bebida <|.. CafeAmericano
+Bebida <|.. Espresso
+Bebida <|.. DecoradorBebida
+DecoradorBebida o--> "1" Bebida : envuelve
+DecoradorBebida <|-- ConLecheDeAvena
+DecoradorBebida <|-- ConShotExtra
+DecoradorBebida <|-- ConJarabeVainilla
+DecoradorBebida <|-- DescuentoHoraFeliz
+CasoUsoPersonalizarBebida ..> Bebida : combina capas
+InspectorCapas ..> DecoradorBebida : recorre obtenerEnvuelta()
+
+note right of DecoradorBebida
+  Cada decorador concreto:
+  1) delega en la envuelta (super.calcularCosto())
+  2) agrega UNA responsabilidad:
+     + cargo / + texto, o ×0.80
+end note
+@enduml

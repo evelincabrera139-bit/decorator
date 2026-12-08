@@ -1,0 +1,31 @@
+// Exportación con Graphviz del diagrama de clases (equivalente a uml-fuentes/diagrama-clases.puml).
+// Renderizar con:  dot -Tsvg diagrama-clases.dot -o ../../docs/uml/diagrama-clases.svg   (o ./scripts/generar-diagramas.sh)
+digraph "diagrama-clases" {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, labelloc=t, label=<<b>Decorator · Personalizar bebidas (roles del patrón)</b>>, bgcolor="white", pad=0.3, nodesep=0.35, ranksep=0.65];
+  node  [shape=plain, fontname="Helvetica", fontsize=10];
+  edge  [fontname="Helvetica", fontsize=9, color="#4a3426"];
+  CU [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#f3eaf7"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Cliente»</font><br/><b>CasoUsoPersonalizarBebida</b></font></td></tr><tr><td align="left" balign="left">+ ejecutar() : List&lt;String&gt;</td></tr></table>>];
+  Beb [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#fdf3d8"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Componente · interfaz común»</font><br/><i>Bebida</i></font></td></tr><tr><td align="left" balign="left">+ obtenerDescripcion() : String<br/>+ calcularCosto() : BigDecimal</td></tr></table>>];
+  Ame [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef4ea"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Componente concreto»</font><br/><b>CafeAmericano</b> {final}</font></td></tr><tr><td align="left" balign="left">+ PRECIO = $45.00</td></tr></table>>];
+  Esp [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eef4ea"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Componente concreto»</font><br/><b>Espresso</b> {final}</font></td></tr><tr><td align="left" balign="left">+ PRECIO = $38.00</td></tr></table>>];
+  Dec [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#eaf0f7"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Decorador base»</font><br/><i>DecoradorBebida</i> {abstract}</font></td></tr><tr><td align="left" balign="left">- envuelta : Bebida {final}</td></tr><tr><td align="left" balign="left"># DecoradorBebida(envuelta : Bebida)<br/>+ obtenerEnvuelta() : Bebida<br/>+ obtenerDescripcion() : String  <i>// delega</i><br/>+ calcularCosto() : BigDecimal  <i>// delega</i></td></tr></table>>];
+  Ave [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#f7e9e6"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Decorador concreto»</font><br/><b>ConLecheDeAvena</b></font></td></tr><tr><td align="left" balign="left">+ CARGO = $12.00<br/>descripción + " + leche de avena"</td></tr></table>>];
+  Sho [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#f7e9e6"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Decorador concreto»</font><br/><b>ConShotExtra</b></font></td></tr><tr><td align="left" balign="left">+ CARGO = $15.00<br/>descripción + " + shot extra"</td></tr></table>>];
+  Van [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#f7e9e6"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Decorador concreto»</font><br/><b>ConJarabeVainilla</b></font></td></tr><tr><td align="left" balign="left">+ CARGO = $10.00<br/>descripción + " + jarabe de vainilla"</td></tr></table>>];
+  Hf [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#f7e9e6"><tr><td bgcolor="#6b4226"><font color="white"><font point-size="8">«Decorador concreto»</font><br/><b>DescuentoHoraFeliz</b></font></td></tr><tr><td align="left" balign="left">+ FACTOR = 0.80<br/>costo envuelto × 0.80</td></tr></table>>];
+  Ins [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" bgcolor="#f6efe6"><tr><td bgcolor="#9a7b62"><font color="white"><font point-size="8">«Depuración»</font><br/><b>InspectorCapas</b></font></td></tr><tr><td align="left" balign="left">+ describirCapas(bebida) : String {static}</td></tr></table>>];
+  Nota [shape=note, style=filled, fillcolor="#fffbe6", color="#9a7b62", fontsize=9, label="Cada decorador concreto:\n1) delega en la envuelta (super.calcularCosto())\n2) agrega UNA responsabilidad: + cargo y texto, o × 0.80\nComo también es una Bebida, puede envolver a otro decorador:\nnew ConShotExtra(new ConLecheDeAvena(new CafeAmericano()))"];
+  CU -> Beb [arrowhead=vee, style=dashed, label="combina capas"];
+  Beb -> Ame [dir=back, arrowtail=empty, style=dashed];
+  Beb -> Esp [dir=back, arrowtail=empty, style=dashed];
+  Beb -> Dec [dir=back, arrowtail=empty, style=dashed, label="implementa"];
+  Dec -> Beb [arrowtail=odiamond, dir=both, arrowhead=vee, label="envuelve 1", constraint=false, color="#a3402a", fontcolor="#a3402a"];
+  Dec -> Ave [dir=back, arrowtail=empty];
+  Dec -> Sho [dir=back, arrowtail=empty];
+  Dec -> Van [dir=back, arrowtail=empty];
+  Dec -> Hf [dir=back, arrowtail=empty];
+  Ins -> Dec [arrowhead=vee, style=dashed, label="recorre\nobtenerEnvuelta()"];
+  Dec -> Nota [style=dotted, arrowhead=none, constraint=false];
+  { rank=same; CU; Ins; }
+  { rank=same; Ame; Esp; Dec; Nota; }
+}

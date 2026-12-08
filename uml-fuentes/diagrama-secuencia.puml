@@ -1,0 +1,32 @@
+@startuml diagrama-secuencia
+' =====================================================================
+' Diagrama de SECUENCIA · CU-07 Personalizar bebidas en la barra
+' Patrón Decorator · Cafetería The Bear
+' Exportación (solo SVG): docs/uml/diagrama-secuencia.svg
+' =====================================================================
+title Secuencia · CU-07 Personalizar bebidas en la barra
+skinparam shadowing false
+
+actor Barista
+participant ":CasoUsoPersonalizarBebida" as CU <<Cliente>>
+participant ":DescuentoHoraFeliz" as D <<Decorador>>
+participant ":ConShotExtra" as S <<Decorador>>
+participant ":ConLecheDeAvena" as L <<Decorador>>
+participant ":CafeAmericano" as A <<Componente concreto>>
+
+Barista -> CU : avena, shot y hora feliz
+CU -> A ** : new CafeAmericano()
+CU -> L ** : new ConLecheDeAvena(americano)
+CU -> S ** : new ConShotExtra(conAvena)
+CU -> D ** : new DescuentoHoraFeliz(conShot)
+CU -> D : calcularCosto()
+D -> S : calcularCosto()
+S -> L : calcularCosto()
+L -> A : calcularCosto()
+A --> L : 45.00
+L --> S : 45.00 + 12.00 = 57.00
+S --> D : 57.00 + 15.00 = 72.00
+D --> CU : 72.00 × 0.80 = 57.60
+note over CU : Con el descuento adentro:\n(45.00 × 0.80) + 12.00 + 15.00 = 63.00
+CU --> Barista : ticket con descripción y costo
+@enduml

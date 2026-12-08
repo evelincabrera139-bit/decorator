@@ -1,0 +1,183 @@
+{
+ "patrones": {
+  "infografia_patron": {
+   "titulo": "Decorator",
+   "es": "Decorador",
+   "definicion": "**Agrega responsabilidades a un objeto de forma dinámica.** Los decoradores ofrecen una alternativa flexible a la herencia para extender la funcionalidad.",
+   "problema": "Cada cliente pide su café distinto: con leche de avena, con shot extra, con vainilla, en hora feliz… Con herencia haría falta `AmericanoConAvena`, `AmericanoConAvenaYShot`, `EspressoConShotYVainilla`… una subclase por combinación: **32** solo para 2 bebidas y 4 extras.",
+   "solucion": "Cada extra es un **decorador** que implementa la misma interfaz `Bebida` y **envuelve** otra bebida: delega `calcularCosto()` y `obtenerDescripcion()` en ella y agrega su responsabilidad. Las capas se apilan en tiempo de ejecución: `new ConShotExtra(new ConLecheDeAvena(new CafeAmericano()))`.",
+   "roles": [
+    [
+     "Componente",
+     "`Bebida`",
+     "Interfaz común de bebidas y decoradores."
+    ],
+    [
+     "Componente concreto",
+     "`CafeAmericano`, `Espresso`",
+     "Bebida base, sin extras (final)."
+    ],
+    [
+     "Decorador base",
+     "`DecoradorBebida`",
+     "Implementa Bebida, envuelve otra y delega."
+    ],
+    [
+     "Decoradores concretos",
+     "`ConLecheDeAvena`, `ConShotExtra`, `ConJarabeVainilla`, `DescuentoHoraFeliz`",
+     "Cada uno agrega una responsabilidad."
+    ],
+    [
+     "Cliente",
+     "`CasoUsoPersonalizarBebida`",
+     "Combina las capas en el orden del pedido."
+    ]
+   ],
+   "ventajas": [
+    "Evita la explosión de subclases: una clase por extra.",
+    "Se combinan en ejecución, en cualquier orden y cantidad.",
+    "La clase base no se modifica (abierto/cerrado).",
+    "Cada decorador tiene una sola responsabilidad y se prueba solo."
+   ],
+   "desventajas": [
+    "Con muchas capas el flujo es difícil de seguir: una llamada atraviesa todos los envoltorios.",
+    "El orden importa y puede dar resultados distintos (el descuento).",
+    "Muchos objetos pequeños; la identidad cambia: el envoltorio no es la bebida original."
+   ],
+   "cuando": "Cuando necesitas agregar o quitar responsabilidades a objetos individuales en tiempo de ejecución, y heredar daría una subclase por cada combinación.",
+   "cu": "CU-07 Personalizar bebidas en la barra",
+   "codigo": "public abstract class DecoradorBebida implements Bebida {\n    private final Bebida envuelta;                       // envuelve otra bebida\n    public BigDecimal calcularCosto() { return envuelta.calcularCosto(); }   // delega\n}\n\npublic class ConShotExtra extends DecoradorBebida {\n    public BigDecimal calcularCosto() {\n        return super.calcularCosto().add(CARGO);         // delega y agrega $15.00\n    }\n}\n\nBebida pedido = new ConShotExtra(new ConLecheDeAvena(new CafeAmericano()));   // $72.00",
+   "analogia": "Como preparar un café por capas: el americano sigue siendo el mismo; cada extra se agrega encima y el ticket suma lo que cada capa aporta.",
+   "foto_principal": "decorador-barista.jpg",
+   "galeria": [
+    [
+     "decorador-shot.jpg",
+     "ConShotExtra: una capa más sobre la misma bebida"
+    ],
+    [
+     "decorador-mocha.jpg",
+     "La taza final: base + extras combinados"
+    ]
+   ],
+   "objetivo": "Personalizar cada bebida con extras combinables en cualquier orden, sin tocar la clase de la bebida ni crear una subclase por combinación.",
+   "problema_lista": [
+    "Explosión de subclases por combinación.",
+    "Los extras no se pueden repetir ni ordenar.",
+    "Agregar un extra obliga a tocar muchas clases."
+   ],
+   "solucion_lista": [
+    "1 clase por extra, combinable con todo.",
+    "Se arma en ejecución, en cualquier orden.",
+    "La bebida base no cambia."
+   ],
+   "funcionamiento": [
+    [
+     "Crear la base",
+     "new CafeAmericano() → $45.00."
+    ],
+    [
+     "Envolver",
+     "new ConLecheDeAvena(base): también es una Bebida."
+    ],
+    [
+     "Volver a envolver",
+     "new ConShotExtra(conAvena), en el orden que pida el cliente."
+    ],
+    [
+     "Delegar hacia adentro",
+     "calcularCosto() viaja de la capa externa hasta el café."
+    ],
+    [
+     "Agregar al volver",
+     "Cada capa suma su cargo o aplica ×0.80 al resultado."
+    ]
+   ],
+   "tabla_titulo": "Mismos decoradores, distinto orden · resultado observable",
+   "tabla_columnas": [
+    "Capas (de afuera hacia adentro)",
+    "Efecto del orden",
+    "Descripción y costo"
+   ],
+   "copias": [
+    [
+     "ConShotExtra → ConLecheDeAvena → CafeAmericano",
+     "SOLO TEXTO",
+     "…+ leche de avena + shot extra — $72.00"
+    ],
+    [
+     "ConLecheDeAvena → ConShotExtra → CafeAmericano",
+     "SOLO TEXTO",
+     "…+ shot extra + leche de avena — $72.00"
+    ],
+    [
+     "DescuentoHoraFeliz → ConShotExtra → ConLecheDeAvena → CafeAmericano",
+     "CAMBIA EL COSTO",
+     "descuenta café y extras — $57.60"
+    ],
+    [
+     "ConShotExtra → ConLecheDeAvena → DescuentoHoraFeliz → CafeAmericano",
+     "CAMBIA EL COSTO",
+     "solo descuenta el café — $63.00"
+    ],
+    [
+     "ConJarabeVainilla → ConShotExtra → ConShotExtra → Espresso",
+     "SE REPITE",
+     "Espresso + 2 shots + vainilla — $78.00"
+    ]
+   ],
+   "cuando_lista": [
+    "Extras u opciones que se combinan libremente.",
+    "Responsabilidades que se agregan a algunos objetos, no a toda la clase.",
+    "Cuando la herencia produciría demasiadas subclases o la clase base es final."
+   ],
+   "consola_titulo": "RESULTADO (CONSOLA) · dos decoradores en distinto orden",
+   "consola": [
+    "Orden 1 · avena y luego shot → Café americano + leche de avena + shot extra — $72.00 MXN",
+    "   capas: ConShotExtra → ConLecheDeAvena → CafeAmericano",
+    "Orden 2 · shot y luego avena → Café americano + shot extra + leche de avena — $72.00 MXN",
+    "Hora feliz afuera → Café americano + leche de avena + shot extra (hora feliz -20%) — $57.60 MXN",
+    "Hora feliz adentro → Café americano (hora feliz -20%) + leche de avena + shot extra — $63.00 MXN",
+    "Otra base y decorador repetido → Espresso + shot extra + shot extra + jarabe de vainilla — $78.00 MXN"
+   ],
+   "aplicaciones": [
+    [
+     "Cafetería",
+     "extras de bebidas, empaques para llevar, promociones y descuentos."
+    ],
+    [
+     "Java",
+     "BufferedInputStream(new FileInputStream(…)), Collections.unmodifiableList(…)."
+    ],
+    [
+     "Web",
+     "filtros y middleware que envuelven una petición (registro, compresión, seguridad)."
+    ],
+    [
+     "Interfaces gráficas",
+     "bordes y barras de desplazamiento alrededor de un componente."
+    ]
+   ],
+   "resumen": "Interfaz común + envolver + delegar + agregar una responsabilidad = combinaciones ilimitadas sin una subclase por combinación."
+  }
+ },
+ "creditos": {
+  "decorador-barista.jpg": {
+   "descripcion": "Barista preparando un latte",
+   "autor": "Burst (StockSnap)",
+   "licencia": "CC0",
+   "fuente": "https://stocksnap.io/photo/barista-latte-DTKOOFPC06"
+  },
+  "decorador-shot.jpg": {
+   "descripcion": "Shot de espresso extrayéndose en la máquina",
+   "autor": "Marta Dzedyshko",
+   "licencia": "Pexels License",
+   "fuente": "https://www.pexels.com/photo/2067628/"
+  },
+  "decorador-mocha.jpg": {
+   "descripcion": "Taza de mocha servida",
+   "autor": "rawpixel",
+   "licencia": "CC0",
+   "fuente": "https://www.rawpixel.com/image/5908558/image-public-domain-coffee-food"
+  }
+ }
+}
